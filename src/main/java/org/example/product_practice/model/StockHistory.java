@@ -25,6 +25,7 @@ public class StockHistory {
 
     private Long afterStock;
 
+    @Enumerated(EnumType.STRING)
     private QuantityType type;
 
     @CreationTimestamp

@@ -71,10 +71,10 @@ public class ProductService {
     public StockRes decreaseStock(Long id, StockReq req) {
         Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
         Long beforeStock = product.getStock();
-        StockHistory history = new StockHistory(product, beforeStock, req.getQuantity(), QuantityType.DECREASE);
-        stockHistoryRepository.save(history);
         if (product.getStock() >= req.getQuantity()) {
             product.decreaseStock(req.getQuantity());
+            StockHistory history = new StockHistory(product, beforeStock, req.getQuantity(), QuantityType.DECREASE);
+            stockHistoryRepository.save(history);
             return StockRes.builder()
                     .stock(repository.save(product).getStock())
                     .build();

@@ -66,4 +66,9 @@ public class ProductController {
     ) {
         return service.search(name, minPrice, maxPrice);
     }
+
+    @GetMapping("/{id}/stock/history")
+    public List<StockHistoryRes> getStockHistories(@PathVariable Long id) {
+        return service.getStockHistories(id);
+    }
 }

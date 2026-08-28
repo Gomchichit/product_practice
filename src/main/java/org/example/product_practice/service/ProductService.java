@@ -1,11 +1,15 @@
 package org.example.product_practice.service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.product_practice.dto.*;
 import org.example.product_practice.exception.IllegalQuantityInputException;
 import org.example.product_practice.exception.ProductNotFoundException;
 import org.example.product_practice.model.Product;
+import org.example.product_practice.model.QuantityType;
+import org.example.product_practice.model.StockHistory;
 import org.example.product_practice.repository.ProductRepository;
+import org.example.product_practice.repository.StockHistoryRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,6 +20,8 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository repository;
+
+    private final StockHistoryRepository stockHistoryRepository;
 
     public ProductRes register(ProductCreateReq req) {
         Product product = new Product(req.getName(), req.getPrice(), req.getStock());
@@ -32,11 +38,11 @@ public class ProductService {
         Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
 
         if (req.getName() != null && !req.getName().isBlank())
-            product.setName(req.getName());
+            product.updateName(req.getName());
         if (req.getPrice() != null)
-            product.setPrice(req.getPrice());
+            product.updatePrice(req.getPrice());
         if (req.getStock() != null)
-            product.setStock(req.getStock());
+            product.updateStock(req.getStock());
 
 
         Product updatedProduct = repository.save(product);
@@ -49,20 +55,27 @@ public class ProductService {
         repository.delete(product);
     }
 
+    @Transactional
     public StockRes increaseStock(Long id, StockReq req) {
         Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-
-        product.setStock(product.getStock() + req.getQuantity());
+        Long beforeStock = product.getStock();
+        product.increaseStock(req.getQuantity());
+        StockHistory history = new StockHistory(product, beforeStock, req.getQuantity(), QuantityType.INCREASE);
+        stockHistoryRepository.save(history);
         return StockRes.builder()
                 .stock(repository.save(product).getStock())
                 .build();
     }
 
+    @Transactional
     public StockRes decreaseStock(Long id, StockReq req) {
         Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-
+        Long beforeStock = product.getStock();
+        product.increaseStock(req.getQuantity());
+        StockHistory history = new StockHistory(product, beforeStock, req.getQuantity(), QuantityType.DECREASE);
+        stockHistoryRepository.save(history);
         if (product.getStock() >= req.getQuantity()) {
-            product.setStock(product.getStock() - req.getQuantity());
+            product.decreaseStock(req.getQuantity());
             return StockRes.builder()
                     .stock(repository.save(product).getStock())
                     .build();
@@ -83,5 +96,13 @@ public class ProductService {
                     .map(ProductRes::new)
                     .collect(Collectors.toList());
         }
+    }
+
+    public List<StockHistoryRes> getStockHistories(Long id) {
+        Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+
+        return stockHistoryRepository.findByProduct(product).stream()
+                .map(StockHistoryRes::new)
+                .collect(Collectors.toList());
     }
 }

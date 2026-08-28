@@ -38,4 +38,24 @@ public class Product {
         this.price = price;
         this.stock = stock;
     }
+
+    public void increaseStock(Long quantity) {
+        this.stock += quantity;
+    }
+
+    public void decreaseStock(Long quantity) {
+        this.stock -= quantity;
+    }
+
+    public void updateName(String name) {
+        this.name = name;
+    }
+
+    public void updatePrice(Long price) {
+        this.price = price;
+    }
+
+    public void updateStock(Long stock) {
+        this.stock = stock;
+    }
 }

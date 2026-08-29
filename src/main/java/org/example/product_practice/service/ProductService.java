@@ -57,7 +57,7 @@ public class ProductService {
 
     @Transactional
     public StockRes increaseStock(Long id, StockReq req) {
-        Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = repository.findByIdForUpdate(id).orElseThrow(() -> new ProductNotFoundException(id));
         Long beforeStock = product.getStock();
         product.increaseStock(req.getQuantity());
         StockHistory history = new StockHistory(product, beforeStock, req.getQuantity(), QuantityType.INCREASE);
@@ -69,7 +69,7 @@ public class ProductService {
 
     @Transactional
     public StockRes decreaseStock(Long id, StockReq req) {
-        Product product = repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+        Product product = repository.findByIdForUpdate(id).orElseThrow(() -> new ProductNotFoundException(id));
         Long beforeStock = product.getStock();
         if (product.getStock() >= req.getQuantity()) {
             product.decreaseStock(req.getQuantity());
